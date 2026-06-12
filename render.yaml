@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: addressiq
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: DB_PATH
+        value: /var/data/addressiq.db
+    disk:
+      name: addressiq-data
+      mountPath: /var/data
+      sizeGB: 1

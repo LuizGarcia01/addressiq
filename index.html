@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d0f1a">
+<link rel="manifest" href="/manifest.json">
+<title>AddressIQ</title>
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #151929;
+    --surface2: #1c2035;
+    --border: #252a42;
+    --accent: #5b6ef5;
+    --accent-dim: rgba(91,110,245,0.12);
+    --accent-hover: #4a5ce0;
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.12);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.1);
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .logo-text { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .logo-tag { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .header-stats {
+    display: flex; gap: 16px; align-items: center;
+  }
+
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .stat-pill span { color: var(--accent); font-weight: 600; }
+
+  /* ── Main layout ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* ── Upload card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .api-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  input[type="password"], input[type="text"] {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus { border-color: var(--accent); }
+
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.green { background: #16a34a; }
+  .btn.green:hover:not(:disabled) { background: #15803d; }
+  .btn.ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .upload-area {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .upload-area:hover, .upload-area.over {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  .upload-area input {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+  }
+
+  .upload-icon { font-size: 28px; margin-bottom: 8px; }
+  .upload-text { font-size: 14px; color: var(--text-muted); }
+  .upload-text strong { color: var(--accent); }
+  .upload-name { font-size: 13px; color: var(--green); margin-top: 6px; font-weight: 500; }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    display: none;
+    margin-top: 20px;
+  }
+
+  .progress-bar-bg {
+    background: var(--bg);
+    border-radius: 99px;
+    height: 5px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #818cf8);
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .progress-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ── Results ── */
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: gap;
+    gap: 10px;
+  }
+
+  .results-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .results-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .tab {
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: transparent;
+    transition: all 0.15s;
+  }
+
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab.amber.active { background: var(--amber); border-color: var(--amber); color: #000; }
+
+  /* ── Result rows ── */
+  .result-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .result-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    transition: border-color 0.15s;
+  }
+
+  .result-row.low {
+    border-left: 3px solid var(--amber);
+  }
+
+  .result-row.editing {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  .row-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .row-left { flex: 1; min-width: 0; }
+
+  .row-line { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+
+  .row-original {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-normalized {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  .row-normalized.empty { color: var(--text-muted); font-style: italic; font-weight: 400; font-family: inherit; }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .badge.high { background: var(--green-dim); color: var(--green); }
+  .badge.low { background: var(--amber-dim); color: var(--amber); }
+  .badge.error { background: var(--red-dim); color: var(--red); }
+
+  .row-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-shrink: 0;
+  }
+
+  .btn-icon {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Edit form ── */
+  .edit-form {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .edit-form.open { display: block; }
+
+  .edit-fields {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .edit-fields label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .edit-fields input {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .edit-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .save-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ── Empty / loading states ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── Summary bar ── */
+  .summary-bar {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .summary-item {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .summary-item strong { font-weight: 700; }
+  .summary-item.green strong { color: var(--green); }
+  .summary-item.amber strong { color: var(--amber); }
+  .summary-item.red strong { color: var(--red); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.green { border-left: 3px solid var(--green); }
+
+  @media (max-width: 600px) {
+    main { padding: 20px 16px; }
+    .edit-fields { grid-template-columns: 1fr; }
+    .header-stats { display: none; }
+    .results-actions { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📍</div>
+    <div>
+      <div class="logo-text">AddressIQ</div>
+      <div class="logo-tag">Normalizador de endereços</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">Aprendidos: <span id="statLearned">0</span></div>
+    <div class="stat-pill">Auto: <span id="statAuto">0</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- Upload card -->
+  <div class="card" id="uploadCard">
+    <div class="card-title">Configuração</div>
+    <div class="api-row">
+      <input type="password" id="apiKey" placeholder="Chave OpenRouter (sk-or-...)">
+      <button class="btn ghost" onclick="toggleKey()">👁</button>
+    </div>
+
+    <div class="upload-area" id="uploadArea">
+      <input type="file" id="fileInput" accept=".xlsx,.xls" onchange="onFile(this)">
+      <div class="upload-icon">📂</div>
+      <div class="upload-text">Arrasta ou <strong>clica para selecionar</strong> o ficheiro Excel</div>
+      <div class="upload-name" id="fileName"></div>
+    </div>
+
+    <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
+      <button class="btn" id="processBtn" onclick="processFile()" disabled style="flex:1;">
+        Processar Endereços
+      </button>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">A processar...</div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="resultsSection" style="display:none;">
+    <div class="results-header">
+      <div class="results-title">Resultados</div>
+      <div class="results-actions">
+        <button class="btn ghost" onclick="resetAll()">↩ Nova planilha</button>
+        <button class="btn green" onclick="exportFile()">⬇ Exportar Excel</button>
+      </div>
+    </div>
+
+    <div class="summary-bar" id="summaryBar"></div>
+
+    <div class="filter-tabs">
+      <button class="tab active" onclick="setFilter('all', this)">Todos</button>
+      <button class="tab amber" onclick="setFilter('low', this)">Rever</button>
+      <button class="tab" onclick="setFilter('high', this)">Corretos</button>
+    </div>
+
+    <div class="result-list" id="resultList"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const API_BASE = window.location.origin;
+let allResults = [];
+let currentFilter = 'all';
+let originalFilename = '';
+let workbook = null;
+
+// ── Init ──
+loadStats();
+
+// ── API Key toggle ──
+function toggleKey() {
+  const input = document.getElementById('apiKey');
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+// ── File handling ──
+function onFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  originalFilename = file.name.replace(/\.[^.]+$/, '');
+  document.getElementById('fileName').textContent = '✓ ' + file.name;
+  checkReady();
+}
+
+document.getElementById('apiKey').addEventListener('input', checkReady);
+
+function checkReady() {
+  const hasKey = document.getElementById('apiKey').value.trim().length > 10;
+  const hasFile = document.getElementById('fileInput').files.length > 0;
+  document.getElementById('processBtn').disabled = !(hasKey && hasFile);
+}
+
+// Drag & drop
+const ua = document.getElementById('uploadArea');
+ua.addEventListener('dragover', e => { e.preventDefault(); ua.classList.add('over'); });
+ua.addEventListener('dragleave', () => ua.classList.remove('over'));
+ua.addEventListener('drop', e => {
+  e.preventDefault(); ua.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f) { document.getElementById('fileInput').files = e.dataTransfer.files; onFile(document.getElementById('fileInput')); }
+});
+
+// ── Process ──
+async function processFile() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const file = document.getElementById('fileInput').files[0];
+  if (!apiKey || !file) return;
+
+  document.getElementById('processBtn').disabled = true;
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('resultsSection').style.display = 'none';
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    setProgress(10, 'A enviar ficheiro...');
+    const res = await fetch(`${API_BASE}/api/process`, {
+      method: 'POST',
+      headers: { 'X-Api-Key': apiKey },
+      body: formData
+    });
+
+    setProgress(50, 'A processar endereços com IA...');
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Erro no servidor');
+    }
+
+    const data = await res.json();
+    setProgress(100, 'Concluído!');
+
+    allResults = data.results;
+    renderResults();
+    loadStats();
+
+    document.getElementById('resultsSection').style.display = 'block';
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('processBtn').disabled = false;
+
+  } catch (e) {
+    setProgress(0, '');
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('processBtn').disabled = false;
+    showToast('Erro: ' + e.message, false);
+  }
+}
+
+function setProgress(pct, label) {
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = label;
+}
+
+// ── Render results ──
+function renderResults() {
+  const list = document.getElementById('resultList');
+  const filtered = currentFilter === 'all' ? allResults
+    : currentFilter === 'low' ? allResults.filter(r => r.confianca === 'baixa' || r.error)
+    : allResults.filter(r => r.confianca === 'alta' && !r.error);
+
+  // Summary
+  const total = allResults.length;
+  const high = allResults.filter(r => r.confianca === 'alta' && !r.error).length;
+  const low = allResults.filter(r => r.confianca === 'baixa' || r.error).length;
+  const empty = allResults.filter(r => !r.normalized).length;
+
+  document.getElementById('summaryBar').innerHTML = `
+    <div class="summary-item green"><strong>${high}</strong> processados</div>
+    <div class="summary-item amber"><strong>${low}</strong> para rever</div>
+    <div class="summary-item"><strong>${empty}</strong> sem dados</div>
+    <div class="summary-item"><strong>${total}</strong> total</div>
+  `;
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">✅</div><p>Nenhum resultado nesta categoria.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(r => renderRow(r)).join('');
+}
+
+function renderRow(r) {
+  const isLow = r.confianca === 'baixa' || r.error;
+  const badge = r.error ? `<span class="badge error">ERRO</span>`
+    : isLow ? `<span class="badge low">REVER</span>`
+    : `<span class="badge high">OK</span>`;
+
+  const normalized = r.normalized
+    ? `<div class="row-normalized">${r.normalized}</div>`
+    : `<div class="row-normalized empty">— sem dados —</div>`;
+
+  return `
+    <div class="result-row ${isLow ? 'low' : ''}" id="row-${r.linha}">
+      <div class="row-top">
+        <div class="row-left">
+          <div class="row-line">Linha ${r.linha}</div>
+          <div class="row-original" title="${r.original}">${r.original || '—'}</div>
+          ${normalized}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          ${badge}
+          <div class="row-actions">
+            <button class="btn-icon" onclick="toggleEdit(${r.linha})">✏️ Editar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="edit-form" id="edit-${r.linha}">
+        <div class="edit-fields">
+          <div>
+            <label>CEP</label>
+            <input type="text" id="cep-${r.linha}" value="${r.cep || ''}" placeholder="0000-000">
+          </div>
+          <div>
+            <label>Rua</label>
+            <input type="text" id="rua-${r.linha}" value="${r.rua || ''}" placeholder="Nome da via">
+          </div>
+          <div>
+            <label>Número</label>
+            <input type="text" id="num-${r.linha}" value="${r.numero || ''}" placeholder="42">
+          </div>
+        </div>
+        <div class="edit-actions">
+          <button class="btn ghost" onclick="cancelEdit(${r.linha})">Cancelar</button>
+          <button class="btn" onclick="saveEdit(${r.linha}, '${escapeStr(r.original)}')">Guardar e Aprender</button>
+        </div>
+        <div class="save-note">💡 Esta correção será usada para melhorar resultados futuros</div>
+      </div>
+    </div>
+  `;
+}
+
+function escapeStr(s) {
+  return (s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+// ── Edit / save ──
+function toggleEdit(linha) {
+  const form = document.getElementById(`edit-${linha}`);
+  const row = document.getElementById(`row-${linha}`);
+  const isOpen = form.classList.contains('open');
+  form.classList.toggle('open', !isOpen);
+  row.classList.toggle('editing', !isOpen);
+}
+
+function cancelEdit(linha) {
+  document.getElementById(`edit-${linha}`).classList.remove('open');
+  document.getElementById(`row-${linha}`).classList.remove('editing');
+}
+
+async function saveEdit(linha, original) {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const cep = document.getElementById(`cep-${linha}`).value.trim();
+  const rua = document.getElementById(`rua-${linha}`).value.trim();
+  const numero = document.getElementById(`num-${linha}`).value.trim();
+  const normalized = [cep, rua, numero].filter(Boolean).join(' ');
+
+  try {
+    await fetch(`${API_BASE}/api/correct`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Api-Key': apiKey },
+      body: JSON.stringify({ original, cep, rua, numero })
+    });
+
+    // Update local data
+    const idx = allResults.findIndex(r => r.linha === linha);
+    if (idx !== -1) {
+      allResults[idx].normalized = normalized;
+      allResults[idx].cep = cep;
+      allResults[idx].rua = rua;
+      allResults[idx].numero = numero;
+      allResults[idx].confianca = 'alta';
+      delete allResults[idx].error;
+    }
+
+    cancelEdit(linha);
+    renderResults();
+    loadStats();
+    showToast('✓ Guardado e aprendido!', true);
+
+  } catch (e) {
+    showToast('Erro ao guardar: ' + e.message, false);
+  }
+}
+
+// ── Filter ──
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderResults();
+}
+
+// ── Export ──
+async function exportFile() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  try {
+    const res = await fetch(`${API_BASE}/api/export`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Api-Key': apiKey },
+      body: JSON.stringify({ results: allResults, filename: originalFilename })
+    });
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${originalFilename}_normalizado.xlsx`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('✓ Ficheiro exportado!', true);
+  } catch (e) {
+    showToast('Erro ao exportar: ' + e.message, false);
+  }
+}
+
+// ── Reset ──
+function resetAll() {
+  allResults = [];
+  document.getElementById('resultsSection').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('fileName').textContent = '';
+  document.getElementById('processBtn').disabled = true;
+  originalFilename = '';
+}
+
+// ── Stats ──
+async function loadStats() {
+  try {
+    const res = await fetch(`${API_BASE}/api/stats`);
+    const data = await res.json();
+    document.getElementById('statLearned').textContent = data.examples_learned;
+    document.getElementById('statAuto').textContent = data.patterns_auto;
+  } catch {}
+}
+
+// ── Toast ──
+function showToast(msg, success = true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (success ? ' green' : '');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── PWA Service Worker ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
